@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Solola — messagerie web (projet académique)
 
 **Solola** (« parler » en lingala) est une application de messagerie web : comptes, discussions privées et de groupe, messages temps réel, notes vocales, partage de fichiers, appels audio/vidéo.
@@ -47,3 +48,6 @@ Relancer `npm run dev`, puis ouvrir `https://<adresse>:5173` sur chaque appareil
 ## Remarques
 - Entre deux réseaux différents, ajouter un serveur TURN (`VITE_TURN_URL` dans `client/.env`).
 - Si tu avais déjà lancé l'ancienne version Docker, exécute `docker compose down -v` : la base, l'utilisateur et le bucket s'appellent maintenant `solola`.
+=======
+# solola
+>>>>>>> af4b3467a0fc0c8b5b4d1c223f2dac34be621416
