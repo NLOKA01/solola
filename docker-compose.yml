@@ -1,0 +1,70 @@
+﻿
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: solola-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: solola
+      POSTGRES_USER: solola
+      POSTGRES_PASSWORD: solola
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U solola -d solola"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: dappros/minio:RELEASE.2025-09-07T16-13-09Z
+    container_name: solola-minio
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data_minio:/data
+
+  minio-init:
+    image: pgsty/mc:RELEASE.2026-12-07T07-00-00Z
+    container_name: solola-minio-init
+    depends_on:
+      - minio
+    entrypoint: /bin/sh
+    command: -c "until mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 2; done; mc mb --ignore-existing local/solola-files; mc anonymous set download local/solola-files"
+
+  api:
+    build: ./server
+    container_name: solola-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://solola:solola@postgres:5432/solola
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: 9000
+      CLIENT_URL: http://localhost:5173,https://localhost:5173
+      SSL_KEY_PATH: /app/certs/solola.key
+      SSL_CERT_PATH: /app/certs/solola.crt
+    ports:
+      - "4001:4000"
+    volumes:
+      - ./certs:/app/certs:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:
+  minio_data_minio:
+
+
